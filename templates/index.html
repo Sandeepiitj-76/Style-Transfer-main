@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Style Transfer</title>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 2em; background-color: #f8f9fa; color: #212529; line-height: 1.6; }
+        .container { max-width: 700px; margin: auto; background: #ffffff; padding: 2em; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #343a40; margin-bottom: 1em; }
+        label { display: block; margin-top: 1em; margin-bottom: 0.5em; font-weight: 600; }
+        input[type="file"], input[type="number"], input[type="text"] {
+            display: block; width: 100%; box-sizing: border-box; padding: 0.75em; margin-bottom: 0.5em; border: 1px solid #ced4da; border-radius: 4px; font-size: 1rem; }
+        input[type="file"] { padding: 0.5em; }
+        small { display: block; margin-bottom: 1em; color: #6c757d; font-size: 0.85em; }
+        .param-group { border: 1px solid #e9ecef; padding: 1em; margin-top: 1.5em; border-radius: 5px; background-color: #f8f9fa;}
+        .param-group h2 { font-size: 1.2em; margin-top: 0; margin-bottom: 0.5em; color: #495057; }
+        input[type="submit"] {
+             display: block; width: 100%; padding: 0.8em; background-color: #007bff; color: white; border: none; border-radius: 4px; font-size: 1.1em; cursor: pointer; transition: background-color 0.2s ease-in-out; margin-top: 1.5em; }
+        input[type="submit"]:hover { background-color: #0056b3; }
+        input[type="submit"]:disabled { background-color: #6c757d; cursor: not-allowed; }
+        .flash { padding: 1em; margin-bottom: 1em; border-radius: 4px; border: 1px solid transparent; }
+        .flash.info { background-color: #d1ecf1; color: #0c5460; border-color: #bee5eb; }
+        .flash.error { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; font-weight: bold;}
+        #loading-indicator { display: none; text-align: center; margin-top: 1em; font-weight: bold; color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Neural Style Transfer</h1>
+        <p>Combine the content of one image with the artistic style of another. This process can take several minutes.</p>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message | safe }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form id="style-transfer-form" action="{{ url_for('perform_style_transfer') }}" method="post" enctype="multipart/form-data">
+            <div>
+                <label for="content_image">1. Content Image:</label>
+                <input type="file" id="content_image" name="content_image" accept="image/png, image/jpeg, image/gif" required>
+                <small>The image whose structure/content you want to keep.</small>
+            </div>
+            <div>
+                <label for="style_image">2. Style Image:</label>
+                <input type="file" id="style_image" name="style_image" accept="image/png, image/jpeg, image/gif" required>
+                 <small>The image whose artistic style (textures, colors) you want to apply.</small>
+            </div>
+
+            <div class="param-group">
+                <h2>Parameters (Optional Adjustments)</h2>
+                <div>
+                    <label for="resolution">Processing Resolution (Height in pixels):</label>
+                    <input type="number" id="resolution" name="resolution" value="400" min="200" max="1024" step="50" required>
+                    <small>Higher values produce better quality but need more memory/time. Start around 400-600px.</small>
+                </div>
+                 <div>
+                    <label for="iterations">Optimization Iterations:</label>
+                    <input type="number" id="iterations" name="iterations" value="100" min="10" max="500" required>
+                    <small>More steps can improve quality but increase processing time. Default: 100.</small>
+                </div>
+                 <div>
+                    <label for="content_weight">Content Weight (Alpha):</label>
+                    <input type="text" id="content_weight" name="content_weight" value="1e3" required>
+                     <small>Higher values prioritize preserving content structure. Default: 1e3 (or 1000).</small>
+                 </div>
+                <div>
+                    <label for="style_weight">Style Weight (Beta):</label>
+                    <input type="text" id="style_weight" name="style_weight" value="1e-2" required>
+                    <small>Higher values prioritize matching the style. Default: 1e-2 (or 0.01).</small>
+                </div>
+            </div>
+
+            <input id="submit-button" type="submit" value="Apply Style">
+            <div id="loading-indicator">Processing... Please wait, this may take several minutes. Do not close this window.</div>
+        </form>
+    </div>
+
+    <script>
+        // Basic JavaScript to show a loading indicator and disable the button on submit
+        const form = document.getElementById('style-transfer-form');
+        const submitButton = document.getElementById('submit-button');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        form.addEventListener('submit', function() {
+            // Validate files are selected (basic check, browser validation should handle required)
+            if (document.getElementById('content_image').files.length === 0 ||
+                document.getElementById('style_image').files.length === 0) {
+                // Prevent submission if files aren't selected (though 'required' should handle this)
+                return;
+            }
+            submitButton.disabled = true;
+            submitButton.value = 'Processing...';
+            loadingIndicator.style.display = 'block';
+        });
+    </script>
+</body>
+</html>

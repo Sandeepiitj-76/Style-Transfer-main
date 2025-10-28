@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style Transfer Result</title>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 2em; background-color: #f8f9fa; color: #212529; line-height: 1.6; }
+        .container { max-width: 95%; margin: auto; background: #ffffff; padding: 2em; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #343a40; margin-bottom: 1em; }
+        .image-grid { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1.5em; margin-top: 2em; padding-bottom: 2em; border-bottom: 1px solid #dee2e6;}
+        .image-container { text-align: center; flex: 1; min-width: 250px; max-width: 30%; } /* Flex for better wrapping */
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #dee2e6; border-radius: 4px; background-color: #e9ecef; }
+        .image-container h2 { font-size: 1.2em; margin-bottom: 0.5em; color: #495057; }
+        .stats-params { text-align: center; margin-top: 2em; padding-bottom: 2em; border-bottom: 1px solid #dee2e6;}
+        .stats-params h2 { color: #343a40; font-size: 1.3em; margin-bottom: 0.75em;}
+        .stats-params p { font-size: 1em; color: #495057; margin: 0.5em 0; }
+        .stats-params strong { color: #212529; }
+        .actions { text-align: center; margin-top: 2em; }
+        a.button { display: inline-block; margin-top: 1em; padding: 0.8em 1.5em; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 1.1em; transition: background-color 0.2s ease-in-out; }
+        a.button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Style Transfer Result</h1>
+
+        <div class="image-grid">
+            <div class="image-container">
+                <h2>Content Image</h2>
+                {% if result.content_image_b64 %}
+                    <img src="data:image/jpeg;base64,{{ result.content_image_b64 }}" alt="Content Image">
+                {% else %}
+                    <p>Error loading content image.</p>
+                {% endif %}
+            </div>
+            <div class="image-container">
+                <h2>Style Image</h2>
+                 {% if result.style_image_b64 %}
+                    <img src="data:image/jpeg;base64,{{ result.style_image_b64 }}" alt="Style Image">
+                 {% else %}
+                    <p>Error loading style image.</p>
+                 {% endif %}
+            </div>
+            <div class="image-container">
+                <h2>Generated Image</h2>
+                {% if result.generated_image_filename %}
+                    <img src="{{ url_for('get_result_image', filename=result.generated_image_filename) }}" alt="Generated Image">
+                     <p><small><a href="{{ url_for('get_result_image', filename=result.generated_image_filename) }}" download>Download Result</a></small></p>
+                {% else %}
+                     <p>Error loading generated image.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stats-params">
+             <h2>Processing Details</h2>
+            <p><strong>Final Loss:</strong> {{ result.loss }}</p>
+            <p><strong>Processing Time:</strong> {{ result.time }} seconds</p>
+            <p><strong>Resolution (Height):</strong> {{ result.resolution }}px</p>
+            <p><strong>Iterations:</strong> {{ result.iterations }}</p>
+            <p><strong>Content Weight:</strong> {{ result.content_weight }}</p>
+            <p><strong>Style Weight:</strong> {{ result.style_weight }}</p>
+        </div>
+
+        <div class="actions">
+            <a href="{{ url_for('index') }}" class="button">Create Another Stylized Image</a>
+        </div>
+    </div>
+</body>
+</html>
